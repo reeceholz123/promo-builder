@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Promo Video Builder</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c26;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --text: #f0f0f5;
+    --muted: #8888a0;
+    --accent: #7c6cfa;
+    --accent2: #c084fc;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    letter-spacing: -0.3px;
+    background: linear-gradient(135deg, #7c6cfa, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .status-pill {
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .status-pill.disconnected {
+    background: rgba(248,113,113,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.2);
+  }
+
+  .status-pill.connected {
+    background: rgba(52,211,153,0.12);
+    color: var(--success);
+    border: 1px solid rgba(52,211,153,0.2);
+  }
+
+  .btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--surface2);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.2); }
+
+  .btn.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .btn.primary:hover { background: #6a5af0; }
+
+  .btn.success {
+    background: rgba(52,211,153,0.15);
+    border-color: rgba(52,211,153,0.3);
+    color: var(--success);
+  }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 32px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* CONNECT PAGE */
+  .connect-hero {
+    text-align: center;
+    padding: 80px 20px;
+  }
+
+  .connect-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #f0f0f5, #8888a0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .connect-hero p {
+    font-size: 16px;
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 auto 40px;
+    line-height: 1.6;
+  }
+
+  .flow-diagram {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin: 50px 0;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .flow-step {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  .flow-step .icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .flow-step .label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .flow-step .sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .flow-arrow {
+    color: var(--muted);
+    font-size: 18px;
+    padding: 0 4px;
+  }
+
+  .connect-btn-large {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 14px 32px;
+    border-radius: var(--radius);
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 0 30px rgba(124,108,250,0.3);
+  }
+
+  .connect-btn-large:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 0 40px rgba(124,108,250,0.45);
+  }
+
+  /* DRIVE PAGE */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+
+  .page-header h2 {
+    font-size: 22px;
+    font-weight: 500;
+  }
+
+  .breadcrumb {
+    font-size: 13px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  .breadcrumb span { cursor: pointer; }
+  .breadcrumb span:hover { color: var(--text); }
+  .breadcrumb .sep { color: var(--border2); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .search-box {
+    flex: 1;
+    min-width: 200px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .search-box:focus { border-color: var(--border2); }
+  .search-box::placeholder { color: var(--muted); }
+
+  .filter-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .filter-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn.active, .filter-btn:hover {
+    background: rgba(124,108,250,0.15);
+    border-color: rgba(124,108,250,0.3);
+    color: #a99cf8;
+  }
+
+  .files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+
+  .file-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    user-select: none;
+  }
+
+  .file-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .file-card.selected {
+    border-color: var(--accent);
+    background: rgba(124,108,250,0.1);
+  }
+
+  .file-card .check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    transition: all 0.15s;
+  }
+
+  .file-card.selected .check {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+
+  .file-thumb {
+    width: 100%;
+    aspect-ratio: 16/9;
+    border-radius: 6px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    font-size: 28px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .file-thumb video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 6px;
+  }
+
+  .file-thumb .play-overlay {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    opacity: 0;
+    transition: opacity 0.15s;
+    border-radius: 6px;
+  }
+
+  .file-card:hover .play-overlay { opacity: 1; }
+
+  .file-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  .file-meta {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .folder-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .folder-card:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+
+  .folders-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .folder-icon { font-size: 20px; }
+  .folder-name { font-size: 13px; font-weight: 500; }
+
+  /* SELECTION BAR */
+  .selection-bar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    z-index: 200;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .selection-bar.hidden { opacity: 0; pointer-events: none; transform: translateX(-50%) translateY(10px); }
+
+  .sel-count {
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .sel-count span {
+    background: rgba(124,108,250,0.2);
+    color: #a99cf8;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-right: 4px;
+  }
+
+  /* CONFIG PAGE */
+  .config-layout {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 800px) {
+    .config-layout { grid-template-columns: 1fr; }
+  }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .selected-clips {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .clip-thumb-sm {
+    aspect-ratio: 16/9;
+    border-radius: 6px;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .clip-remove {
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(0,0,0,0.7);
+    border: none;
+    color: white;
+    font-size: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .clip-thumb-sm:hover .clip-remove { opacity: 1; }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  .form-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .form-input:focus { border-color: var(--accent); }
+  .form-input::placeholder { color: var(--muted); }
+
+  select.form-input {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238888a0' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  .style-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .style-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .style-option:hover, .style-option.active {
+    border-color: var(--accent);
+    background: rgba(124,108,250,0.1);
+  }
+
+  .style-option .style-emoji { font-size: 22px; margin-bottom: 6px; display: block; }
+  .style-option .style-name { font-size: 12px; font-weight: 500; color: var(--text); }
+
+  .platform-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .platform-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .platform-toggle.active {
+    border-color: var(--accent);
+    background: rgba(124,108,250,0.12);
+    color: #a99cf8;
+  }
+
+  .platform-toggle .pt-icon { font-size: 16px; }
+
+  /* PREVIEW PANEL */
+  .preview-panel {
+    position: sticky;
+    top: 80px;
+  }
+
+  .preview-screen {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    aspect-ratio: 9/16;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .preview-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.8));
+    text-align: center;
+  }
+
+  .preview-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    color: white;
+    margin-bottom: 4px;
+    line-height: 1.3;
+  }
+
+  .preview-subtitle {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+  }
+
+  .preview-clips-count {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* PROCESSING PAGE */
+  .processing-center {
+    text-align: center;
+    padding: 80px 20px;
+  }
+
+  .processing-animation {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(124,108,250,0.15);
+    border: 2px solid var(--accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 28px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(124,108,250,0.3); }
+    50% { transform: scale(1.05); box-shadow: 0 0 0 16px rgba(124,108,250,0); }
+  }
+
+  .processing-center h2 {
+    font-size: 24px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .processing-center p {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 36px;
+  }
+
+  .steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: left;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    transition: all 0.3s;
+  }
+
+  .step-item.done {
+    border-color: rgba(52,211,153,0.3);
+    background: rgba(52,211,153,0.05);
+  }
+
+  .step-item.active {
+    border-color: rgba(124,108,250,0.3);
+    background: rgba(124,108,250,0.08);
+  }
+
+  .step-dot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    flex-shrink: 0;
+  }
+
+  .step-item.done .step-dot {
+    background: rgba(52,211,153,0.2);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  .step-item.active .step-dot {
+    background: rgba(124,108,250,0.2);
+    border-color: var(--accent);
+    color: var(--accent);
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* APPROVE PAGE */
+  .approve-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 28px;
+    align-items: start;
+  }
+
+  @media (max-width: 800px) {
+    .approve-layout { grid-template-columns: 1fr; }
+  }
+
+  .video-player-mock {
+    background: #000;
+    border-radius: var(--radius);
+    aspect-ratio: 9/16;
+    max-height: 550px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .play-btn-large {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    border: 2px solid rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+  }
+
+  .play-btn-large:hover { background: rgba(255,255,255,0.25); }
+
+  .video-meta-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(4px);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.8);
+  }
+
+  .approve-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .reject-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid rgba(248,113,113,0.3);
+    background: rgba(248,113,113,0.08);
+    color: var(--danger);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reject-btn:hover { background: rgba(248,113,113,0.15); }
+
+  .approve-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .approve-btn:hover { opacity: 0.9; }
+
+  .post-schedule {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+  }
+
+  .schedule-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .schedule-option:last-child { border-bottom: none; }
+
+  .toggle {
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--border2);
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .toggle.on { background: var(--accent); }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: white;
+    transition: transform 0.2s;
+  }
+
+  .toggle.on::after { transform: translateX(16px); }
+
+  /* SUCCESS PAGE */
+  .success-center {
+    text-align: center;
+    padding: 80px 20px;
+  }
+
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(52,211,153,0.15);
+    border: 2px solid var(--success);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    margin-bottom: 28px;
+  }
+
+  .platform-badges {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 24px 0;
+    flex-wrap: wrap;
+  }
+
+  .platform-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid rgba(52,211,153,0.3);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--success);
+  }
+
+  .loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,10,15,0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+  }
+
+  .loading-overlay.hidden { display: none; }
+
+  .loading-spinner {
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 16px;
+  }
+
+  .loading-text {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .drive-empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .drive-empty .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .drive-empty h3 { font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 8px; }
+  .drive-empty p { font-size: 14px; line-height: 1.6; }
+
+  .tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+  }
+
+  .tag-video {
+    background: rgba(124,108,250,0.15);
+    color: #a99cf8;
+  }
+
+  .tag-image {
+    background: rgba(52,211,153,0.1);
+    color: var(--success);
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">PromoBuilder</div>
+  <div class="topbar-right">
+    <div class="status-pill" id="driveStatus">Google Drive not connected</div>
+    <button class="btn" onclick="showPage('connect')">← Start over</button>
+  </div>
+</div>
+
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="loading-spinner"></div>
+  <div class="loading-text" id="loadingText">Loading your Drive...</div>
+</div>
+
+<div class="main">
+
+  <!-- CONNECT PAGE -->
+  <div class="page active" id="page-connect">
+    <div class="connect-hero">
+      <h1>Turn your clips into a promo video</h1>
+      <p>Drop raw footage into Google Drive, pick your style, and get a polished promotional video posted automatically.</p>
+
+      <div class="flow-diagram">
+        <div class="flow-step">
+          <span class="icon">📁</span>
+          <div class="label">Google Drive</div>
+          <div class="sub">Your raw clips</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="icon">🤖</span>
+          <div class="label">AI Editor</div>
+          <div class="sub">Auto-edited</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="icon">✅</span>
+          <div class="label">You approve</div>
+          <div class="sub">Preview & confirm</div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-step">
+          <span class="icon">🚀</span>
+          <div class="label">Auto-post</div>
+          <div class="sub">IG · FB · TikTok</div>
+        </div>
+      </div>
+
+      <button class="connect-btn-large" onclick="connectDrive()">
+        <svg width="20" height="20" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" fill="white"><path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="rgba(255,255,255,0.6)"/><path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="rgba(255,255,255,0.8)"/><path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="rgba(255,255,255,0.6)"/><path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="white"/><path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="rgba(255,255,255,0.9)"/><path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="rgba(255,255,255,0.7)"/></svg>
+        Connect Google Drive
+      </button>
+    </div>
+  </div>
+
+  <!-- DRIVE BROWSER PAGE -->
+  <div class="page" id="page-drive">
+    <div class="page-header">
+      <div>
+        <h2>Browse your Drive</h2>
+        <div class="breadcrumb" id="breadcrumb">
+          <span onclick="navigateHome()">My Drive</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <span style="font-size:13px;color:var(--muted);" id="selCountTop"></span>
+        <button class="btn primary" id="nextBtn" disabled onclick="goToConfig()">Configure video →</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <input type="text" class="search-box" placeholder="Search videos..." id="searchInput" oninput="filterFiles()">
+      <div class="filter-btns">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('video', this)">Videos</button>
+        <button class="filter-btn" onclick="setFilter('folder', this)">Folders</button>
+      </div>
+    </div>
+
+    <div id="foldersSection"></div>
+    <div class="files-grid" id="filesGrid"></div>
+    <div class="drive-empty hidden" id="driveEmpty">
+      <div class="empty-icon">📂</div>
+      <h3>No videos found</h3>
+      <p>Try a different folder or search term</p>
+    </div>
+  </div>
+
+  <!-- CONFIG PAGE -->
+  <div class="page" id="page-config">
+    <div class="page-header">
+      <div>
+        <h2>Configure your promo video</h2>
+        <p style="font-size:14px;color:var(--muted);margin-top:4px;">Set the style and where it'll be posted</p>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn" onclick="showPage('drive')">← Back</button>
+        <button class="btn primary" onclick="startProcessing()">Generate video →</button>
+      </div>
+    </div>
+
+    <div class="config-layout">
+      <div>
+        <div class="section-card">
+          <div class="section-title">Selected clips</div>
+          <div class="selected-clips" id="selectedClipsGrid"></div>
+          <button class="btn" style="font-size:12px;" onclick="showPage('drive')">+ Add more clips</button>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Video details</div>
+          <div class="form-group">
+            <label class="form-label">Video title / event name</label>
+            <input type="text" class="form-input" id="videoTitle" placeholder="e.g. Sarah & James Wedding 2025" oninput="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Video type</label>
+            <select class="form-input" id="videoType" onchange="updatePreview()">
+              <option value="wedding">💍 Wedding highlight</option>
+              <option value="birthday">🎉 Birthday celebration</option>
+              <option value="corporate">💼 Corporate event</option>
+              <option value="travel">✈️ Travel reel</option>
+              <option value="product">📦 Product promo</option>
+              <option value="real-estate">🏡 Real estate tour</option>
+              <option value="fitness">💪 Fitness / sports</option>
+              <option value="other">🎬 Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Caption / description</label>
+            <textarea class="form-input" id="videoCaption" rows="3" placeholder="Optional caption for your post..." style="resize:vertical;"></textarea>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Editing style</div>
+          <div class="style-grid" id="styleGrid">
+            <div class="style-option active" onclick="selectStyle(this,'cinematic')">
+              <span class="style-emoji">🎬</span>
+              <div class="style-name">Cinematic</div>
+            </div>
+            <div class="style-option" onclick="selectStyle(this,'upbeat')">
+              <span class="style-emoji">⚡</span>
+              <div class="style-name">Upbeat & fast</div>
+            </div>
+            <div class="style-option" onclick="selectStyle(this,'romantic')">
+              <span class="style-emoji">🌸</span>
+              <div class="style-name">Soft & romantic</div>
+            </div>
+            <div class="style-option" onclick="selectStyle(this,'bold')">
+              <span class="style-emoji">🔥</span>
+              <div class="style-name">Bold & dramatic</div>
+            </div>
+            <div class="style-option" onclick="selectStyle(this,'minimal')">
+              <span class="style-emoji">🤍</span>
+              <div class="style-name">Clean minimal</div>
+            </div>
+            <div class="style-option" onclick="selectStyle(this,'vintage')">
+              <span class="style-emoji">📽</span>
+              <div class="style-name">Vintage film</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-card">
+          <div class="section-title">Post to</div>
+          <div class="platform-grid">
+            <div class="platform-toggle active" onclick="togglePlatform(this,'instagram')">
+              <span class="pt-icon">📸</span> Instagram
+            </div>
+            <div class="platform-toggle active" onclick="togglePlatform(this,'facebook')">
+              <span class="pt-icon">👤</span> Facebook
+            </div>
+            <div class="platform-toggle active" onclick="togglePlatform(this,'tiktok')">
+              <span class="pt-icon">🎵</span> TikTok
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PREVIEW PANEL -->
+      <div class="preview-panel">
+        <div class="section-card" style="padding:16px;">
+          <div class="section-title">Preview</div>
+          <div class="preview-screen" id="previewScreen">
+            <div style="font-size:40px;opacity:0.3;">🎬</div>
+            <p style="font-size:12px;color:var(--muted);margin-top:10px;">Your video preview</p>
+            <div class="preview-overlay" id="previewOverlay" style="display:none;">
+              <div class="preview-title" id="previewTitleText"></div>
+              <div class="preview-subtitle" id="previewTypeText"></div>
+            </div>
+          </div>
+          <div class="preview-clips-count" id="previewClipsCount"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCESSING PAGE -->
+  <div class="page" id="page-processing">
+    <div class="processing-center">
+      <div class="processing-animation">🤖</div>
+      <h2>Generating your promo video...</h2>
+      <p>This usually takes 2–5 minutes. We'll notify you when it's ready.</p>
+      <div class="steps-list" id="stepsList">
+        <div class="step-item active" id="step1">
+          <div class="step-dot">↻</div>
+          <span>Analysing your clips</span>
+        </div>
+        <div class="step-item" id="step2">
+          <div class="step-dot"></div>
+          <span>Selecting best moments</span>
+        </div>
+        <div class="step-item" id="step3">
+          <div class="step-dot"></div>
+          <span>Applying editing style</span>
+        </div>
+        <div class="step-item" id="step4">
+          <div class="step-dot"></div>
+          <span>Adding captions & music</span>
+        </div>
+        <div class="step-item" id="step5">
+          <div class="step-dot"></div>
+          <span>Exporting final video</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPROVE PAGE -->
+  <div class="page" id="page-approve">
+    <div class="page-header">
+      <div>
+        <h2>Review your video</h2>
+        <p style="font-size:14px;color:var(--muted);margin-top:4px;">Approve to post, or reject to re-generate</p>
+      </div>
+    </div>
+    <div class="approve-layout">
+      <div>
+        <div class="video-player-mock">
+          <div class="video-meta-badge" id="approveMeta">0:45 · Cinematic</div>
+          <div class="play-btn-large">▶</div>
+          <div class="preview-overlay">
+            <div class="preview-title" id="approveTitle"></div>
+            <div class="preview-subtitle" id="approveType"></div>
+          </div>
+        </div>
+        <div class="approve-actions">
+          <button class="reject-btn" onclick="rejectVideo()">✕ Regenerate</button>
+          <button class="approve-btn" onclick="approveAndPost()">✓ Approve & Post</button>
+        </div>
+      </div>
+      <div>
+        <div class="post-schedule">
+          <div class="section-title" style="margin-bottom:14px;">Posting to</div>
+          <div class="schedule-option">
+            <div style="display:flex;align-items:center;gap:8px;"><span>📸</span> Instagram</div>
+            <div class="toggle on" id="toggleIG" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="schedule-option">
+            <div style="display:flex;align-items:center;gap:8px;"><span>👤</span> Facebook</div>
+            <div class="toggle on" id="toggleFB" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="schedule-option">
+            <div style="display:flex;align-items:center;gap:8px;"><span>🎵</span> TikTok</div>
+            <div class="toggle on" id="toggleTT" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+
+        <div class="section-card" style="margin-top:16px;">
+          <div class="section-title">Caption preview</div>
+          <textarea class="form-input" id="approveCaption" rows="5" style="resize:vertical;font-size:13px;"></textarea>
+          <p style="font-size:12px;color:var(--muted);margin-top:8px;">You can edit this before posting</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUCCESS PAGE -->
+  <div class="page" id="page-success">
+    <div class="success-center">
+      <div class="success-icon">✓</div>
+      <h2 style="font-size:28px;font-weight:500;margin-bottom:10px;">Posted successfully!</h2>
+      <p style="font-size:16px;color:var(--muted);margin-bottom:0;">Your promo video is live on:</p>
+      <div class="platform-badges" id="successPlatforms"></div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:32px;">Engagement analytics will appear here within a few hours.</p>
+      <button class="connect-btn-large" onclick="startOver()">+ Create another video</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- SELECTION BAR -->
+<div class="selection-bar hidden" id="selectionBar">
+  <div class="sel-count"><span id="selBarCount">0</span> clips selected</div>
+  <button class="btn" onclick="clearSelection()">Clear</button>
+  <button class="btn primary" onclick="goToConfig()">Configure video →</button>
+</div>
+
+<script>
+const CLIENT_ID = '952886442437-7c44u5bo0keo53c9jgfr5sfcvqg2bdjk.apps.googleusercontent.com';
+const SCOPES = 'https://www.googleapis.com/auth/drive.readonly';
+
+let tokenClient = null;
+let accessToken = null;
+let currentFolderId = 'root';
+let folderStack = [];
+let allFiles = [];
+let selectedFiles = new Map();
+let currentFilter = 'all';
+let selectedStyle = 'cinematic';
+let activePlatforms = new Set(['instagram','facebook','tiktok']);
+
+const videoMimes = ['video/mp4','video/quicktime','video/x-msvideo','video/x-matroska','video/webm','video/3gpp','video/mpeg'];
+
+function isVideo(f) { return videoMimes.includes(f.mimeType); }
+function isFolder(f) { return f.mimeType === 'application/vnd.google-apps.folder'; }
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+}
+
+function showLoading(text) {
+  document.getElementById('loadingText').textContent = text || 'Loading...';
+  document.getElementById('loadingOverlay').classList.remove('hidden');
+}
+
+function hideLoading() {
+  document.getElementById('loadingOverlay').classList.add('hidden');
+}
+
+function connectDrive() {
+  showLoading('Connecting to Google Drive...');
+  if (!tokenClient) {
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope: SCOPES,
+      callback: (tokenResponse) => {
+        if (tokenResponse.error) {
+          hideLoading();
+          alert('Could not connect to Google Drive: ' + tokenResponse.error);
+          return;
+        }
+        accessToken = tokenResponse.access_token;
+        document.getElementById('driveStatus').textContent = 'Google Drive connected';
+        document.getElementById('driveStatus').className = 'status-pill connected';
+        loadRealDrive('root');
+        showPage('drive');
+      }
+    });
+  }
+  tokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+async function loadRealDrive(folderId) {
+  showLoading('Loading your Drive...');
+  try {
+    const q = encodeURIComponent(`'${folderId}' in parents and trashed=false and (mimeType contains 'video/' or mimeType='application/vnd.google-apps.folder')`);
+    const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,mimeType,modifiedTime,size,videoMediaMetadata)&orderBy=folder,name&pageSize=100`, {
+      headers: { Authorization: 'Bearer ' + accessToken }
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    allFiles = (data.files || []).map(f => ({
+      ...f,
+      duration: f.videoMediaMetadata ? formatDuration(f.videoMediaMetadata.durationMillis) : null,
+      size: f.size ? formatSize(f.size) : null
+    }));
+    hideLoading();
+    renderDrive();
+  } catch(e) {
+    hideLoading();
+    alert('Error loading Drive: ' + e.message + '\n\nMake sure you added http://localhost and this file\'s origin to your OAuth allowed origins in Google Cloud Console.');
+  }
+}
+
+function formatDuration(ms) {
+  if (!ms) return null;
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+function formatSize(bytes) {
+  const mb = bytes / (1024 * 1024);
+  return mb >= 1000 ? (mb / 1024).toFixed(1) + ' GB' : Math.round(mb) + ' MB';
+}
+
+function renderDrive() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const folders = allFiles.filter(f => isFolder(f) && (currentFilter === 'all' || currentFilter === 'folder'));
+  const videos = allFiles.filter(f => isVideo(f) && (currentFilter === 'all' || currentFilter === 'video'));
+
+  const filteredFolders = folders.filter(f => f.name.toLowerCase().includes(search));
+  const filteredVideos = videos.filter(f => f.name.toLowerCase().includes(search));
+
+  const foldersSection = document.getElementById('foldersSection');
+  if (filteredFolders.length > 0) {
+    foldersSection.innerHTML = `<div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;">Folders</div>
+    <div class="folders-row">${filteredFolders.map(f => `
+      <div class="folder-card" onclick="openFolder('${f.id}','${f.name}')">
+        <span class="folder-icon">📁</span>
+        <span class="folder-name">${f.name}</span>
+      </div>`).join('')}</div>
+    <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;margin-top:20px;">Videos</div>`;
+  } else {
+    foldersSection.innerHTML = '';
+  }
+
+  const grid = document.getElementById('filesGrid');
+  if (filteredVideos.length === 0) {
+    grid.innerHTML = '';
+    document.getElementById('driveEmpty').classList.remove('hidden');
+  } else {
+    document.getElementById('driveEmpty').classList.add('hidden');
+    grid.innerHTML = filteredVideos.map(f => `
+      <div class="file-card ${selectedFiles.has(f.id) ? 'selected' : ''}" onclick="toggleSelect('${f.id}')">
+        <div class="check">${selectedFiles.has(f.id) ? '✓' : ''}</div>
+        <div class="file-thumb">🎬</div>
+        <div class="file-name">${f.name}</div>
+        <div class="file-meta">${f.duration || ''} ${f.size ? '· ' + f.size : ''}</div>
+      </div>`).join('');
+  }
+  updateSelectionBar();
+}
+
+function openFolder(id, name) {
+  folderStack.push({ id: currentFolderId, name: name });
+  currentFolderId = id;
+  updateBreadcrumb();
+  loadRealDrive(id);
+}
+
+function updateBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  let html = '<span onclick="navigateHome()">My Drive</span>';
+  folderStack.forEach((f, i) => {
+    html += '<span class="sep"> / </span><span onclick="navigateTo(' + i + ')">' + f.name + '</span>';
+  });
+  bc.innerHTML = html;
+}
+
+function navigateHome() {
+  folderStack = [];
+  currentFolderId = 'root';
+  document.getElementById('breadcrumb').innerHTML = '<span>My Drive</span>';
+  loadRealDrive('root');
+}
+
+function navigateTo(idx) {
+  const target = folderStack[idx];
+  folderStack = folderStack.slice(0, idx + 1);
+  currentFolderId = target.id;
+  updateBreadcrumb();
+  loadRealDrive(target.id);
+}
+
+function toggleSelect(id) {
+  const file = allFiles.find(f => f.id === id);
+  if (!file) return;
+  if (selectedFiles.has(id)) {
+    selectedFiles.delete(id);
+  } else {
+    selectedFiles.set(id, file);
+  }
+  renderDrive();
+}
+
+function clearSelection() {
+  selectedFiles.clear();
+  renderDrive();
+}
+
+function updateSelectionBar() {
+  const bar = document.getElementById('selectionBar');
+  const count = selectedFiles.size;
+  document.getElementById('selBarCount').textContent = count;
+  document.getElementById('selCountTop').textContent = count > 0 ? count + ' selected' : '';
+  document.getElementById('nextBtn').disabled = count === 0;
+  if (count > 0) {
+    bar.classList.remove('hidden');
+  } else {
+    bar.classList.add('hidden');
+  }
+}
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDrive();
+}
+
+function filterFiles() { renderDrive(); }
+
+function goToConfig() {
+  if (selectedFiles.size === 0) return;
+  renderConfigPage();
+  showPage('config');
+}
+
+function renderConfigPage() {
+  const grid = document.getElementById('selectedClipsGrid');
+  grid.innerHTML = [...selectedFiles.values()].map(f => `
+    <div class="clip-thumb-sm">
+      <span>🎬</span>
+      <button class="clip-remove" onclick="removeClip('${f.id}')">✕</button>
+    </div>`).join('');
+  document.getElementById('previewClipsCount').textContent = selectedFiles.size + ' clip' + (selectedFiles.size !== 1 ? 's' : '') + ' selected';
+  updatePreview();
+}
+
+function removeClip(id) {
+  selectedFiles.delete(id);
+  renderConfigPage();
+  updateSelectionBar();
+}
+
+function selectStyle(el, style) {
+  document.querySelectorAll('.style-option').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+  selectedStyle = style;
+}
+
+function togglePlatform(el, platform) {
+  el.classList.toggle('active');
+  if (activePlatforms.has(platform)) {
+    activePlatforms.delete(platform);
+  } else {
+    activePlatforms.add(platform);
+  }
+}
+
+function updatePreview() {
+  const title = document.getElementById('videoTitle').value;
+  const type = document.getElementById('videoType');
+  const typeText = type.options[type.selectedIndex].text;
+  const overlay = document.getElementById('previewOverlay');
+  const titleEl = document.getElementById('previewTitleText');
+  const typeEl = document.getElementById('previewTypeText');
+  if (title) {
+    overlay.style.display = 'block';
+    titleEl.textContent = title;
+    typeEl.textContent = typeText;
+  } else {
+    overlay.style.display = 'none';
+  }
+}
+
+function startProcessing() {
+  const title = document.getElementById('videoTitle').value || 'My Promo Video';
+  showPage('processing');
+  const steps = ['step1','step2','step3','step4','step5'];
+  let current = 0;
+  const interval = setInterval(() => {
+    if (current > 0) {
+      const prev = document.getElementById(steps[current - 1]);
+      prev.classList.remove('active');
+      prev.classList.add('done');
+      prev.querySelector('.step-dot').textContent = '✓';
+    }
+    if (current < steps.length) {
+      const cur = document.getElementById(steps[current]);
+      cur.classList.add('active');
+      cur.querySelector('.step-dot').textContent = '↻';
+      current++;
+    } else {
+      clearInterval(interval);
+      setTimeout(() => showApprove(title), 600);
+    }
+  }, 900);
+}
+
+function showApprove(title) {
+  const type = document.getElementById('videoType');
+  const typeText = type.options[type.selectedIndex].text;
+  const caption = document.getElementById('videoCaption').value;
+
+  document.getElementById('approveTitle').textContent = title || 'My Promo Video';
+  document.getElementById('approveType').textContent = typeText;
+  document.getElementById('approveMeta').textContent = '0:' + (30 + Math.floor(Math.random()*30)) + ' · ' + selectedStyle.charAt(0).toUpperCase() + selectedStyle.slice(1);
+
+  const platforms = [...activePlatforms];
+  const defaultCaption = (title ? title + '\n\n' : '') + (caption ? caption + '\n\n' : '') + platforms.map(p => '#' + p).join(' ') + ' #promofilm #cinematicvideo';
+  document.getElementById('approveCaption').value = defaultCaption;
+
+  const igToggle = document.getElementById('toggleIG');
+  const fbToggle = document.getElementById('toggleFB');
+  const ttToggle = document.getElementById('toggleTT');
+  igToggle.className = 'toggle ' + (activePlatforms.has('instagram') ? 'on' : '');
+  fbToggle.className = 'toggle ' + (activePlatforms.has('facebook') ? 'on' : '');
+  ttToggle.className = 'toggle ' + (activePlatforms.has('tiktok') ? 'on' : '');
+
+  showPage('approve');
+}
+
+function rejectVideo() {
+  document.querySelectorAll('.step-item').forEach(s => {
+    s.classList.remove('active','done');
+    s.querySelector('.step-dot').textContent = '';
+  });
+  startProcessing();
+}
+
+function approveAndPost() {
+  showLoading('Posting to your platforms...');
+  setTimeout(() => {
+    hideLoading();
+    const active = [];
+    if (document.getElementById('toggleIG').classList.contains('on')) active.push({icon:'📸', name:'Instagram'});
+    if (document.getElementById('toggleFB').classList.contains('on')) active.push({icon:'👤', name:'Facebook'});
+    if (document.getElementById('toggleTT').classList.contains('on')) active.push({icon:'🎵', name:'TikTok'});
+    document.getElementById('successPlatforms').innerHTML = active.map(p =>
+      `<div class="platform-badge"><span>${p.icon}</span> ${p.name}</div>`
+    ).join('');
+    showPage('success');
+  }, 1800);
+}
+
+function startOver() {
+  selectedFiles.clear();
+  document.getElementById('videoTitle').value = '';
+  document.getElementById('videoCaption').value = '';
+  activePlatforms = new Set(['instagram','facebook','tiktok']);
+  navigateHome();
+  showPage('connect');
+}
+</script>
+</body>
+</html>
